@@ -70,3 +70,8 @@ amplifytools.xcconfig
 #amplify-do-not-edit-end
 # Widget Preview related
 .widget_preview/
+
+# Local files that stay off GitHub: the Mac install zip holds the AWS settings
+CloudLens-mac*.zip
+CloudLens_accuracy_report.xlsx
+~$*

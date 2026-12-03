@@ -4,6 +4,8 @@
 <dict>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>CloudLens shows your photos in the Local tab so you can upload, edit or check them</string>
+	<key>PHPhotoLibraryPreventAutomaticLimitedAccessAlert</key>
+	<true/>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>CloudLens saves your photos and edits to your photo library</string>
     <key>NSCameraUsageDescription</key>

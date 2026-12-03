@@ -1,9 +1,10 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:math';
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:photo_manager/photo_manager.dart';
 import 'package:amplify_flutter/amplify_flutter.dart';
@@ -28,17 +29,34 @@ class PhotosPage extends StatefulWidget {
   State<PhotosPage> createState() => _PhotosPageState();
 }
 
-class _PhotosPageState extends State<PhotosPage> with SingleTickerProviderStateMixin {
+class _PhotosPageState extends State<PhotosPage> with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   final _picker = ImagePicker();
   File? _selectedImage;
   List<CloudPhoto> _cloudPhotos = [];
   bool _cloudLoading = true;
-  // The phone's most recent photos, read through the system photo library so
-  // the Local tab works on both iOS and Android.
-  static const _localPhotoLimit = 300;
+
+  // Every photo on the phone, newest first, read through the system photo
+  // library so the Local tab works on both iOS and Android. Photos are read a
+  // page at a time as the user scrolls, so libraries of any size open quickly.
+  static const _pageSize = 120;
+  // iOS lists the library oldest first unless told otherwise.
+  static final _newestFirst = FilterOptionGroup(
+    orders: [const OrderOption(type: OrderOptionType.createDate, asc: false)],
+  );
+  AssetPathEntity? _library;
   List<AssetEntity> _localPhotos = [];
+  int _localTotal = 0;
+  bool _localLoading = true;
+  bool _loadingMore = false;
   bool _localAccess = true;
-  final Map<String, Future<Uint8List?>> _thumbnails = {};
+  bool _limitedAccess = false; // iOS "Selected Photos" or Android "Allow limited access"
+  int _loadGeneration = 0; // a newer reload makes older, still-running ones stop
+  Timer? _changeDebounce;
+
+  // Recently shown thumbnails, so scrolling back is instant without keeping
+  // every thumbnail of a large library in memory.
+  static const _thumbnailCacheSize = 600;
+  final _thumbnails = <String, Future<Uint8List?>>{}; // keeps insertion order
 
   late TabController _tabController;
 
@@ -46,44 +64,91 @@ class _PhotosPageState extends State<PhotosPage> with SingleTickerProviderStateM
   void initState() {
     super.initState();
     _tabController = TabController(length: 2, vsync: this);
-    // Images can be saved to the gallery from other screens while this page
-    // stays alive, so re-scan whenever the user switches to the Local tab.
-    _tabController.addListener(() {
-      if (!_tabController.indexIsChanging && _tabController.index == 0) {
-        _loadLocalPhotos();
-      }
-    });
+    WidgetsBinding.instance.addObserver(this);
+    // Photos taken, saved or deleted in other apps, or a change to the photo
+    // permission, show up without the user having to pull to refresh.
+    PhotoManager.addChangeCallback(_onLibraryChanged);
     _fetchCloudImages();
-    _loadLocalPhotos();
+    _loadLocalPhotos().then((_) => PhotoManager.startChangeNotify());
   }
 
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // The user may have changed the photo permission in Settings.
+    if (state == AppLifecycleState.resumed) _loadLocalPhotos();
+  }
+
+  void _onLibraryChanged(MethodCall call) {
+    _changeDebounce?.cancel();
+    _changeDebounce = Timer(const Duration(milliseconds: 500), _loadLocalPhotos);
+  }
+
+  /// Reads the first page of the library again, newest first.
   Future<void> _loadLocalPhotos() async {
+    final generation = ++_loadGeneration;
     try {
       final permission = await PhotoManager.requestPermissionExtend(
         requestOption: const PermissionRequestOption(androidPermission: AndroidPermission(
           type: RequestType.image, mediaLocation: false)),
       );
+      if (generation != _loadGeneration || !mounted) return;
       if (!permission.hasAccess) {
-        if (mounted) setState(() => _localAccess = false);
+        setState(() {
+          _localAccess = false;
+          _localLoading = false;
+          _localPhotos = [];
+        });
         return;
       }
-      final albums = await PhotoManager.getAssetPathList(onlyAll: true, type: RequestType.image);
-      final newestFirst = albums.isEmpty
+      final albums = await PhotoManager.getAssetPathList(
+          onlyAll: true, type: RequestType.image, filterOption: _newestFirst);
+      final library = albums.isEmpty ? null : albums.first;
+      final total = library == null ? 0 : await library.assetCountAsync;
+      final first = library == null || total == 0
           ? <AssetEntity>[]
-          : await albums.first.getAssetListPaged(page: 0, size: _localPhotoLimit);
-      if (!mounted) return;
+          : await library.getAssetListPaged(page: 0, size: _pageSize);
+      if (generation != _loadGeneration || !mounted) return;
       setState(() {
         _localAccess = true;
-        // Oldest first, so the newest images are at the bottom of the grid.
-        _localPhotos = newestFirst.reversed.toList();
+        _limitedAccess = permission == PermissionState.limited;
+        _library = library;
+        _localTotal = total;
+        _localPhotos = first;
+        _localLoading = false;
       });
     } catch (e) {
       debugPrint("Error reading local photos: $e");
+      if (generation == _loadGeneration && mounted) setState(() => _localLoading = false);
     }
   }
 
-  Future<Uint8List?> _thumbnail(AssetEntity photo) =>
-      _thumbnails.putIfAbsent(photo.id, () => photo.thumbnailDataWithSize(const ThumbnailSize.square(300)));
+  /// Reads the next page when the user scrolls near the end of the loaded photos.
+  Future<void> _loadMoreLocalPhotos() async {
+    final library = _library;
+    if (_loadingMore || library == null || _localPhotos.length >= _localTotal) return;
+    _loadingMore = true;
+    final generation = _loadGeneration;
+    try {
+      final next = await library.getAssetListPaged(page: _localPhotos.length ~/ _pageSize, size: _pageSize);
+      if (generation != _loadGeneration || !mounted) return;
+      final shown = _localPhotos.map((p) => p.id).toSet();
+      setState(() => _localPhotos = [..._localPhotos, ...next.where((p) => !shown.contains(p.id))]);
+    } catch (e) {
+      debugPrint("Error reading more local photos: $e");
+    } finally {
+      _loadingMore = false;
+    }
+  }
+
+  Future<Uint8List?> _thumbnail(AssetEntity photo) {
+    final cached = _thumbnails.remove(photo.id);
+    final thumbnail = cached ?? photo.thumbnailDataWithSize(const ThumbnailSize.square(300));
+    _thumbnails[photo.id] = thumbnail; // most recently used last
+    while (_thumbnails.length > _thumbnailCacheSize) {
+      _thumbnails.remove(_thumbnails.keys.first);
+    }
+    return thumbnail;
+  }
 
   Future<void> _openLocalPhoto(AssetEntity photo) async {
     // On iOS this is a JPEG copy of the photo, downloaded from iCloud if needed.
@@ -213,7 +278,10 @@ class _PhotosPageState extends State<PhotosPage> with SingleTickerProviderStateM
       final deleted = await PhotoManager.editor.deleteWithIds([photo.id]);
       if (!mounted || !deleted.contains(photo.id)) return; // cancelled in the system dialog
       Navigator.pop(context); // close the photo dialog
-      setState(() => _localPhotos.remove(photo));
+      setState(() {
+        _localPhotos = _localPhotos.where((p) => p.id != photo.id).toList();
+        _localTotal = max(0, _localTotal - 1);
+      });
       _showMessage('Photo deleted');
     } catch (e) {
       debugPrint("Error deleting local photo: $e");
@@ -242,9 +310,9 @@ class _PhotosPageState extends State<PhotosPage> with SingleTickerProviderStateM
       final filteredFiles = result.items
           .where((item) => item.path.startsWith(userID))
           .toList();
-      // Oldest first, so the newest uploads are at the bottom of the grid.
+      // Newest first, so the latest upload is at the top of the grid.
       final epoch = DateTime.fromMillisecondsSinceEpoch(0);
-      filteredFiles.sort((a, b) => (a.lastModified ?? epoch).compareTo(b.lastModified ?? epoch));
+      filteredFiles.sort((a, b) => (b.lastModified ?? epoch).compareTo(a.lastModified ?? epoch));
 
       // Sign every link at once instead of one after another.
       final photos = await Future.wait(filteredFiles.map((file) async {
@@ -372,7 +440,34 @@ class _PhotosPageState extends State<PhotosPage> with SingleTickerProviderStateM
     );
   }
 
+  /// Shown when the user let CloudLens see only some of their photos.
+  Widget _limitedAccessBanner() {
+    return Card(
+      margin: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 8, 4, 4),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Text('CloudLens can see only the photos you selected.'),
+          Wrap(alignment: WrapAlignment.end, children: [
+            if (Platform.isIOS)
+              TextButton(
+                onPressed: () async {
+                  await PhotoManager.presentLimited(type: RequestType.image);
+                  await _loadLocalPhotos();
+                },
+                child: const Text('Select more'),
+              ),
+            TextButton(onPressed: PhotoManager.openSetting, child: const Text('Allow all photos')),
+          ]),
+        ]),
+      ),
+    );
+  }
+
   Widget _localTab() {
+    if (_localLoading && _localPhotos.isEmpty) {
+      return const Center(child: CircularProgressIndicator());
+    }
     if (!_localAccess) {
       return Center(
         child: Padding(
@@ -385,7 +480,7 @@ class _PhotosPageState extends State<PhotosPage> with SingleTickerProviderStateM
         ),
       );
     }
-    return RefreshIndicator(
+    final grid = RefreshIndicator(
       onRefresh: _loadLocalPhotos,
       child: _localPhotos.isEmpty
           ? ListView(children: const [
@@ -401,8 +496,10 @@ class _PhotosPageState extends State<PhotosPage> with SingleTickerProviderStateM
               ),
               itemCount: _localPhotos.length,
               itemBuilder: (context, index) {
+                if (index >= _localPhotos.length - 30) _loadMoreLocalPhotos();
                 final photo = _localPhotos[index];
                 return GestureDetector(
+                  key: ValueKey(photo.id),
                   onTap: () => _openLocalPhoto(photo),
                   child: FutureBuilder<Uint8List?>(
                     future: _thumbnail(photo),
@@ -414,6 +511,8 @@ class _PhotosPageState extends State<PhotosPage> with SingleTickerProviderStateM
               },
             ),
     );
+    if (!_limitedAccess) return grid;
+    return Column(children: [_limitedAccessBanner(), Expanded(child: grid)]);
   }
 
   Widget _cloudTab() {
@@ -439,6 +538,7 @@ class _PhotosPageState extends State<PhotosPage> with SingleTickerProviderStateM
               itemBuilder: (context, index) {
                 final photo = _cloudPhotos[index];
                 return GestureDetector(
+                  key: ValueKey(photo.path),
                   onTap: () {
                     showDialog(
                       context: context,
@@ -492,6 +592,10 @@ class _PhotosPageState extends State<PhotosPage> with SingleTickerProviderStateM
 
   @override
   void dispose() {
+    _changeDebounce?.cancel();
+    PhotoManager.removeChangeCallback(_onLibraryChanged);
+    PhotoManager.stopChangeNotify();
+    WidgetsBinding.instance.removeObserver(this);
     _tabController.dispose();
     super.dispose();
   }
