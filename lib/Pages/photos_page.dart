@@ -39,8 +39,12 @@ class _PhotosPageState extends State<PhotosPage> with SingleTickerProviderStateM
   // library so the Local tab works on both iOS and Android. Photos are read a
   // page at a time as the user scrolls, so libraries of any size open quickly.
   static const _pageSize = 120;
-  // iOS lists the library oldest first unless told otherwise.
+  // iOS lists the library oldest first unless told otherwise. The creation-time
+  // filter is turned off: by default it only lets through photos taken before
+  // the moment this filter was made, so photos taken later (with the Camera
+  // tab or any other app) stayed hidden until the app was restarted.
   static final _newestFirst = FilterOptionGroup(
+    createTimeCond: DateTimeCond.def().copyWith(ignore: true),
     orders: [const OrderOption(type: OrderOptionType.createDate, asc: false)],
   );
   AssetPathEntity? _library;
