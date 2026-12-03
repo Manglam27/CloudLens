@@ -141,7 +141,7 @@ class FakeWeb:
     def __init__(self):
         self.responses, self.calls = {}, []
 
-    def __call__(self, url, timeout=evidence.TIMEOUT_SECONDS, headers=None):
+    def __call__(self, url, timeout=evidence.TIMEOUT_SECONDS, headers=None, daily_quota=False):
         self.calls.append((url, headers or {}))
         for host, data in self.responses.items():
             if host in url:
@@ -291,6 +291,32 @@ class EvidenceTest(unittest.TestCase):
         finally:
             evidence.urllib.request.urlopen, evidence.RETRY_DELAYS = original
         self.assertEqual(len(calls), 2)
+
+    def test_used_up_daily_allowance_is_not_retried_and_rests(self):
+        import io
+        import urllib.error
+        evidence._http_get_json, evidence._http_get_xml = self._original
+        original = evidence.urllib.request.urlopen, evidence.RETRY_DELAYS
+        calls = []
+
+        def used_up(request, timeout):
+            calls.append(request.full_url)
+            if "newsapi.org" in request.full_url:
+                raise urllib.error.HTTPError(request.full_url, 429, "Too Many Requests", {}, None)
+            return io.BytesIO(b'{"claims": [], "items": [], "query": {"search": [], "pages": []}}')
+
+        evidence.urllib.request.urlopen, evidence.RETRY_DELAYS = used_up, (0, 0)
+        evidence._resting_until.clear()
+        try:
+            _, report = evidence.find_evidence("q", {"newsapi": "k"}, seed_sources(), 5, enabled={"newsapi"})
+            self.assertEqual(report["newsapi"], "failed")
+            self.assertEqual(sum("newsapi.org" in u for u in calls), 1)  # asked once, not three times
+            _, report = evidence.find_evidence("q", {"newsapi": "k"}, seed_sources(), 5, enabled={"newsapi"})
+            self.assertEqual(report["newsapi"], "skipped")  # resting: not asked again
+            self.assertEqual(sum("newsapi.org" in u for u in calls), 1)
+        finally:
+            evidence.urllib.request.urlopen, evidence.RETRY_DELAYS = original
+            evidence._resting_until.clear()
 
     def test_rating_rules(self):
         cases = {"False": "REFUTES", "Pants on Fire!": "REFUTES", "Mostly False": "REFUTES", "Incorrect": "REFUTES",

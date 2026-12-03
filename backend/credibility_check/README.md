@@ -99,7 +99,7 @@ time it spent waiting for a slot and which model answered each step.
 | Google News RSS | none | Fact-check articles and news reports from many outlets |
 | Bing News RSS | none | The same from Bing's index, with summaries |
 | Wikipedia API | none | Opening paragraphs of the articles the claim names and of the best matches for its keywords and topic, for settled facts ("the capital of Australia is Canberra") |
-| NewsAPI.org | `/cloudlens/newsapi-key` (optional) | News from trusted domains; free plan shows articles a day late |
+| NewsAPI.org | `/cloudlens/newsapi-key` (optional) | News from trusted domains; free plan shows articles a day late and allows 100 requests a day, after which it is skipped for an hour |
 | The Guardian Content API | `/cloudlens/guardian-api-key` (optional) | Guardian reporting |
 
 Keys are SSM Parameter Store SecureStrings, never in code. A provider without a

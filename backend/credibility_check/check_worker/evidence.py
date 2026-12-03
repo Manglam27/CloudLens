@@ -40,6 +40,10 @@ class EvidenceError(Exception):
     """A search could not be completed (network, quota or API error)."""
 
 
+class QuotaUsedUp(EvidenceError):
+    """A provider with a daily allowance (NewsAPI's free plan: 100 a day) said no more today."""
+
+
 def normalize_domain(site_or_url):
     """'https://www.Snopes.com/x' -> 'snopes.com'; 'factcheck.afp.com' stays as is."""
     value = (site_or_url or "").strip().lower()
@@ -94,16 +98,20 @@ RETRY_DELAYS = (1.0, 2.5)  # seconds to wait before each retry of a busy or fail
 _RETRY_CODES = {429, 500, 502, 503, 504}
 
 
-def _http_get(url, timeout, headers):
+def _http_get(url, timeout, headers, daily_quota=False):
     """The response body. A rate limit (HTTP 429), a server error or a timeout is
     retried after a short wait: one busy provider otherwise changes which sources a
-    check finds, so the same screenshot could get a different verdict."""
+    check finds, so the same screenshot could get a different verdict. For a
+    provider with a daily allowance (daily_quota), a 429 means the day's requests
+    are used up, so waiting a few seconds cannot help and is not tried."""
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, **(headers or {})})
     for attempt in range(len(RETRY_DELAYS) + 1):
         try:
             with urllib.request.urlopen(request, timeout=timeout) as response:
                 return response.read()
         except urllib.error.HTTPError as e:
+            if e.code == 429 and daily_quota:
+                raise QuotaUsedUp("HTTP 429: daily allowance used up") from None
             if e.code not in _RETRY_CODES or attempt == len(RETRY_DELAYS):
                 # Never include the URL in the message: some providers carry the key in it.
                 raise EvidenceError(f"HTTP {e.code}") from None
@@ -113,9 +121,9 @@ def _http_get(url, timeout, headers):
         time.sleep(RETRY_DELAYS[attempt] * (1 + random.random() / 2))
 
 
-def _http_get_json(url, timeout=TIMEOUT_SECONDS, headers=None):
+def _http_get_json(url, timeout=TIMEOUT_SECONDS, headers=None, daily_quota=False):
     try:
-        return json.loads(_http_get(url, timeout, headers).decode("utf-8"))
+        return json.loads(_http_get(url, timeout, headers, daily_quota).decode("utf-8"))
     except (json.JSONDecodeError, UnicodeDecodeError) as e:
         raise EvidenceError(f"request failed: {type(e).__name__}") from None
 
@@ -199,7 +207,8 @@ def newsapi(query, key, sources, limit):
     params = urllib.parse.urlencode({"q": query, "domains": ",".join(sources.domains(NEWS_CATEGORIES)),
                                      "language": "en", "sortBy": "relevancy", "pageSize": limit})
     # The key goes in a header, so it never appears in a URL or log.
-    data = _http_get_json(f"https://newsapi.org/v2/everything?{params}", headers={"X-Api-Key": key})
+    data = _http_get_json(f"https://newsapi.org/v2/everything?{params}", headers={"X-Api-Key": key},
+                          daily_quota=True)
     if data.get("status") != "ok":
         raise EvidenceError(f"NewsAPI error: {data.get('code')}")
     return [_item("news", "newsapi", a.get("url", ""), a.get("title"), sources,
@@ -332,6 +341,10 @@ PROVIDERS = [("google_fact_check", google_fact_check, True), ("google_news", goo
              ("bing_news", bing_news, False), ("wikipedia", wikipedia, False), ("newsapi", newsapi, True),
              ("guardian", guardian, True)]
 PRIMARY = "google_fact_check"
+# A provider whose daily allowance is used up is not asked again for this long, so
+# checks don't wait on a request that is sure to fail. Kept per warm worker.
+QUOTA_REST_SECONDS = 3600
+_resting_until = {}
 
 
 def find_evidence(query, keys, sources, limit, enabled=None, also_try=(), topic=""):
@@ -347,7 +360,8 @@ def find_evidence(query, keys, sources, limit, enabled=None, also_try=(), topic=
     report, futures = {}, {}
     with concurrent.futures.ThreadPoolExecutor(max_workers=len(PROVIDERS)) as pool:
         for name, search, needs_key in PROVIDERS:
-            if (enabled is not None and name not in enabled) or (needs_key and not keys.get(name)):
+            if ((enabled is not None and name not in enabled) or (needs_key and not keys.get(name))
+                    or time.time() < _resting_until.get(name, 0)):
                 report[name] = "skipped"
                 continue
             if name == PRIMARY:
@@ -368,6 +382,8 @@ def find_evidence(query, keys, sources, limit, enabled=None, also_try=(), topic=
             except EvidenceError as e:
                 print(f"evidence provider {name} failed: {e}")
                 report[name] = "failed"
+                if isinstance(e, QuotaUsedUp):
+                    _resting_until[name] = time.time() + QUOTA_REST_SECONDS
     unique = {}
     for item in found:
         if not item["url"] or item["weight"] <= 0:
