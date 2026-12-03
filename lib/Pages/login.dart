@@ -125,7 +125,7 @@ class _LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      resizeToAvoidBottomInset: false,
+      resizeToAvoidBottomInset: true,
       backgroundColor: Colors.transparent,
       appBar: AppBar(
         title: const Text('Login'),
@@ -150,6 +150,7 @@ class _LoginPageState extends State<LoginPage> {
           // Foreground content
           Center(
             child: SingleChildScrollView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               padding: const EdgeInsets.symmetric(horizontal: 20.0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.center,
@@ -180,6 +181,9 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                     child: TextField(
                       controller: emailController,
+                      keyboardType: TextInputType.emailAddress,
+                      autocorrect: false,
+                      textInputAction: TextInputAction.next, // Return moves to the password
                       decoration: const InputDecoration(
                         icon: Icon(Icons.email),
                         hintText: "Email",
@@ -206,6 +210,8 @@ class _LoginPageState extends State<LoginPage> {
                     child: TextField(
                       controller: passwordController,
                       obscureText: true,
+                      textInputAction: TextInputAction.go,
+                      onSubmitted: (_) => handleSignIn(), // Return signs in
                       decoration: const InputDecoration(
                         icon: Icon(Icons.lock),
                         hintText: "Password",

@@ -82,6 +82,14 @@ class MyApp extends StatefulWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
         useMaterial3: true,
       ),
+      // Tapping anywhere outside a text field closes the keyboard. iOS has no
+      // key for that, and the number pad for codes has no Return key at all.
+      // Buttons and fields still get their own taps first.
+      builder: (context, child) => GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+        child: child,
+      ),
       home: FutureBuilder<bool>(
         future: _signedIn,
         builder: (context, snapshot) {

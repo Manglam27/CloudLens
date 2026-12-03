@@ -161,6 +161,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
         ),
         child: Center(
           child: SingleChildScrollView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 24),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,

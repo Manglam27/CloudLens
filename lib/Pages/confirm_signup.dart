@@ -127,7 +127,7 @@ class _ConfirmSignupPageState extends State<ConfirmSignupPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      resizeToAvoidBottomInset: false,
+      resizeToAvoidBottomInset: true,
       backgroundColor: Colors.transparent,
       appBar: AppBar(
         title: const Text('Verify your email'),
@@ -147,6 +147,7 @@ class _ConfirmSignupPageState extends State<ConfirmSignupPage> {
           ),
           Center(
             child: SingleChildScrollView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               padding: const EdgeInsets.symmetric(horizontal: 20.0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.center,
