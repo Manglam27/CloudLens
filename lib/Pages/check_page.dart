@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:amplify_flutter/amplify_flutter.dart';
-import 'package:cloud_lens/check_service.dart';
+import 'package:lumifact/check_service.dart';
 import 'package:flutter/material.dart';
 
 /// Colour and label for each verdict, shared with the History screen.

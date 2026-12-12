@@ -1,7 +1,7 @@
-import 'package:cloud_lens/Pages/confirm_signup.dart';
-import 'package:cloud_lens/Pages/main_page.dart';
-import 'package:cloud_lens/Pages/reset_password.dart';
-import 'package:cloud_lens/Pages/signup.dart';
+import 'package:lumifact/Pages/confirm_signup.dart';
+import 'package:lumifact/Pages/main_page.dart';
+import 'package:lumifact/Pages/reset_password.dart';
+import 'package:lumifact/Pages/signup.dart';
 import 'package:amplify_auth_cognito/amplify_auth_cognito.dart';
 import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:flutter/material.dart';

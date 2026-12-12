@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.cloud_lens"
+    namespace = "com.manglampatel.lumifact"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -20,7 +20,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.example.cloud_lens"
+        applicationId = "com.manglampatel.lumifact"
         minSdkVersion(24)
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode

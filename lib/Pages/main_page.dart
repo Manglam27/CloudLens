@@ -1,8 +1,8 @@
 import 'package:camera/camera.dart';
-import 'package:cloud_lens/Pages/camera_page.dart';
-import 'package:cloud_lens/Pages/favorites_page.dart';
-import 'package:cloud_lens/Pages/history_page.dart';
-import 'package:cloud_lens/Pages/photos_page.dart';
+import 'package:lumifact/Pages/camera_page.dart';
+import 'package:lumifact/Pages/favorites_page.dart';
+import 'package:lumifact/Pages/history_page.dart';
+import 'package:lumifact/Pages/photos_page.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:amplify_flutter/amplify_flutter.dart';

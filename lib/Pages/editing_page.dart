@@ -6,7 +6,7 @@ import 'package:image_gallery_saver_plus/image_gallery_saver_plus.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:uuid/uuid.dart';
-import 'package:cloud_lens/database.dart'; // only if you use _saveToFavorites
+import 'package:lumifact/database.dart'; // only if you use _saveToFavorites
 
 class EditingImages extends StatefulWidget {
   final String imageUrl;

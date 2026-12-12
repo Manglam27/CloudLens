@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:cloud_lens/database.dart';
+import 'package:lumifact/database.dart';
 import 'package:http/http.dart' as http;
 import 'dart:typed_data';
 import 'package:image_gallery_saver_plus/image_gallery_saver_plus.dart';
-import 'package:cloud_lens/Pages/editing_page.dart'; // <-- Make sure you import your editing page
+import 'package:lumifact/Pages/editing_page.dart'; // <-- Make sure you import your editing page
 
 class FavoritesPage extends StatefulWidget {
   const FavoritesPage({super.key});

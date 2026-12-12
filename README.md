@@ -16,8 +16,10 @@ claim, compares it with trusted news and fact-check sources, and returns
 and a short reason.
 
 The app was renamed from CloudLens to LumiFact at the end of the project. The
-AWS resources (DynamoDB tables, S3 bucket, API, SSM parameters) and the Dart
-package (`cloud_lens`) keep their original names.
+Dart package is `lumifact`, and the app IDs are `com.manglampatel.lumifact` on
+both iOS and Android. The live AWS resources (DynamoDB tables, S3 bucket, API,
+Lambda functions, SSM parameters) keep their `CloudLens`/`cloudlens` names,
+because renaming them means rebuilding the deployed backend.
 
 ## The problem
 

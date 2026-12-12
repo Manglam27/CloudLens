@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:cloud_lens/amplifyconfiguration.dart';
-import 'package:cloud_lens/Pages/login.dart';
-import 'package:cloud_lens/Pages/main_page.dart';
+import 'package:lumifact/amplifyconfiguration.dart';
+import 'package:lumifact/Pages/login.dart';
+import 'package:lumifact/Pages/main_page.dart';
 import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:amplify_auth_cognito/amplify_auth_cognito.dart';
 import 'package:amplify_storage_s3/amplify_storage_s3.dart';

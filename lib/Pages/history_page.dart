@@ -1,5 +1,5 @@
-import 'package:cloud_lens/Pages/check_page.dart';
-import 'package:cloud_lens/check_service.dart';
+import 'package:lumifact/Pages/check_page.dart';
+import 'package:lumifact/check_service.dart';
 import 'package:flutter/material.dart';
 
 /// Lists the user's past credibility checks, newest first (FR 1.6).

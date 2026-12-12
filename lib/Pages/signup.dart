@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:amplify_auth_cognito/amplify_auth_cognito.dart';
 import 'package:amplify_flutter/amplify_flutter.dart';
-import 'package:cloud_lens/Pages/confirm_signup.dart';
-import 'package:cloud_lens/Pages/main_page.dart'; // Assuming you're navigating here on successful signup
-import 'package:cloud_lens/Pages/login.dart';
+import 'package:lumifact/Pages/confirm_signup.dart';
+import 'package:lumifact/Pages/main_page.dart'; // Assuming you're navigating here on successful signup
+import 'package:lumifact/Pages/login.dart';
 
 class SignupPage extends StatefulWidget {
   final Future<void> Function(BuildContext) signOutCallback;

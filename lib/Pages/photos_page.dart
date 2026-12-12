@@ -9,9 +9,9 @@ import 'package:image_picker/image_picker.dart';
 import 'package:photo_manager/photo_manager.dart';
 import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:uuid/uuid.dart';
-import 'package:cloud_lens/Pages/check_page.dart';
-import 'package:cloud_lens/Pages/editing_page.dart';
-import 'package:cloud_lens/database.dart'; // For DBHelper.insertFavorite
+import 'package:lumifact/Pages/check_page.dart';
+import 'package:lumifact/Pages/editing_page.dart';
+import 'package:lumifact/database.dart'; // For DBHelper.insertFavorite
 
 /// A photo in the user's cloud library: its S3 path and a signed link to it.
 /// Signed links change every time they are made, so the path is the cache key.

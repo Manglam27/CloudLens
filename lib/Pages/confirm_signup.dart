@@ -1,7 +1,7 @@
 import 'package:amplify_auth_cognito/amplify_auth_cognito.dart';
 import 'package:amplify_flutter/amplify_flutter.dart';
-import 'package:cloud_lens/Pages/login.dart';
-import 'package:cloud_lens/Pages/main_page.dart';
+import 'package:lumifact/Pages/login.dart';
+import 'package:lumifact/Pages/main_page.dart';
 import 'package:flutter/material.dart';
 
 /// Collects the verification code Cognito emails after sign up.
