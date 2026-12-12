@@ -184,7 +184,7 @@ class _EditingImagesState extends State<EditingImages> {
       }
       await ImageGallerySaverPlus.saveImage(
         bytes,
-        name: 'cloudlens_${DateTime.now().millisecondsSinceEpoch}',
+        name: 'lumifact_${DateTime.now().millisecondsSinceEpoch}',
         quality: 100,
       );
       _showMessage("Successfully saved to gallery");

@@ -40,7 +40,7 @@ class _FavoritesPageState extends State<FavoritesPage> {
       final Uint8List bytes = response.bodyBytes;
       final result = await ImageGallerySaverPlus.saveImage(
         bytes,
-        name: 'cloudlens_${DateTime.now().millisecondsSinceEpoch}',
+        name: 'lumifact_${DateTime.now().millisecondsSinceEpoch}',
         quality: 100,
       );
       if ((result['isSuccess'] ?? false) == true) {

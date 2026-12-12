@@ -1,7 +1,7 @@
-"""CloudLens photo editing Lambda.
+"""LumiFact photo editing Lambda.
 
 Receives an image from the app, applies one of the supported effects, saves the
-result to the CloudLens S3 bucket and returns a temporary link to it.
+result to the LumiFact S3 bucket and returns a temporary link to it.
 
 Request body (JSON), as sent by lib/Pages/editing_page.dart:
     {"file_name": "blur_1727000000000.jpg",

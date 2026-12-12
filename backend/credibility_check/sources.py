@@ -1,4 +1,4 @@
-"""Manage the CloudLensTrustedSources table: the sites CloudLens trusts and how much.
+"""Manage the CloudLensTrustedSources table: the sites LumiFact trusts and how much.
 
     python backend/credibility_check/sources.py list
     python backend/credibility_check/sources.py add apnews.com "Associated Press" wire_service

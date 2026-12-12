@@ -1,4 +1,4 @@
-// Smoke test for the CloudLens app shell.
+// Smoke test for the LumiFact app shell.
 //
 // MyApp resolves the current Amplify session before deciding whether to show
 // LoginPage or MainPage. Amplify is not configured inside a widget test, so
@@ -19,12 +19,12 @@ void main() {
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
   });
 
-  testWidgets('builds a MaterialApp titled Cloud Lens', (
+  testWidgets('builds a MaterialApp titled LumiFact', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(const MyApp());
 
     final MaterialApp app = tester.widget(find.byType(MaterialApp));
-    expect(app.title, 'Cloud Lens');
+    expect(app.title, 'LumiFact');
   });
 }

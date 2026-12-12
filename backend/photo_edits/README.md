@@ -1,7 +1,7 @@
 # Photo edits Lambda
 
 Backend for the editing screen (`lib/Pages/editing_page.dart`). It receives an
-image, applies one of 12 effects, saves the result to the CloudLens S3 bucket
+image, applies one of 12 effects, saves the result to the LumiFact S3 bucket
 and returns a temporary link to it.
 
 Effects: `invert`, `grayscale`, `blur`, `edge`, `flip`, `brightness`,

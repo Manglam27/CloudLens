@@ -33,7 +33,7 @@ CATEGORY_WEIGHTS = {"fact_checker": 1.0, "wire_service": 1.0, "news_outlet": 0.6
 NEWS_CATEGORIES = ("wire_service", "news_outlet")
 SEED_FILE = Path(__file__).with_name("trusted_sources.json")
 # Wikipedia asks API clients to say who they are.
-USER_AGENT = "CloudLens/1.0 (ICSI 499 capstone project; https://github.com/Manglam27/CloudLens)"
+USER_AGENT = "LumiFact/1.0 (ICSI 499 capstone project; https://github.com/Manglam27/CloudLens)"
 
 
 class EvidenceError(Exception):

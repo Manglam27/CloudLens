@@ -111,7 +111,7 @@ aws ssm put-parameter --region us-east-1 --name /cloudlens/nvidia-api-key --type
 
 ## Trusted sources
 
-The `CloudLensTrustedSources` table lists the sites CloudLens trusts and how
+The `CloudLensTrustedSources` table lists the sites LumiFact trusts and how
 much (the source's **weight**): 39 fact-checkers and 10 wire services weigh
 1.0; 59 news outlets and Wikipedia weigh 0.6. Any other site weighs 0 and is
 ignored. `deploy.py` seeds missing entries from

@@ -140,7 +140,7 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
       final denied = e.code.contains('AccessDenied') || e.code.contains('AccessRestricted');
       setState(() {
         _accessDenied = denied;
-        _error = denied ? 'CloudLens needs camera access to take photos.' : 'The camera could not start (${e.code}).';
+        _error = denied ? 'LumiFact needs camera access to take photos.' : 'The camera could not start (${e.code}).';
       });
     } catch (e) {
       await controller.dispose();
@@ -285,7 +285,7 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
       final result = await ImageGallerySaverPlus.saveImage(
         await file.readAsBytes(),
         quality: 95,
-        name: "cloudlens_${DateTime.now().millisecondsSinceEpoch}",
+        name: "lumifact_${DateTime.now().millisecondsSinceEpoch}",
       );
       if (!mounted) return;
       final saved = result['isSuccess'] == true || result['isSuccess'] == 1;

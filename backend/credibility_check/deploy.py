@@ -4,7 +4,7 @@
     python backend/credibility_check/deploy.py
 
 Safe to run repeatedly: anything that exists is updated, anything missing is
-created. Needs the AWS CLI signed in to the CloudLens account. The Cognito user
+created. Needs the AWS CLI signed in to the project's AWS account. The Cognito user
 pool and app client IDs are read from lib/amplifyconfiguration.dart.
 
 Resources:

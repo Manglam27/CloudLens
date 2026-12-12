@@ -1,4 +1,4 @@
-# CloudLens
+# LumiFact
 
 **Credibility scoring for text in screenshots**
 ICSI 499 Capstone Project, University at Albany, SUNY
@@ -8,12 +8,16 @@ Patel Manglam, Patel Dhruvin
 Samiyoddin Mohammed , Salman Hossain Khan
 
 
-CloudLens is an iOS and Android app for storing, editing and checking photos in
+LumiFact (formerly CloudLens) is an iOS and Android app for storing, editing and checking photos in
 the cloud. Its core feature is the **credibility check**: the user uploads a
 screenshot of a social-media post, and the server reads the text, finds the
 claim, compares it with trusted news and fact-check sources, and returns
 **True**, **False** or **Unverified** with a **credibility score from 0 to 100**
 and a short reason.
+
+The app was renamed from CloudLens to LumiFact at the end of the project. The
+AWS resources (DynamoDB tables, S3 bucket, API, SSM parameters) and the Dart
+package (`cloud_lens`) keep their original names.
 
 ## The problem
 
@@ -28,10 +32,10 @@ questions:
   claim is true.
 - LLM chatbots answer from memory, can hallucinate and give no consistent score.
 
-CloudLens turns the text of a screenshot into an evidence-based verdict, and
+LumiFact turns the text of a screenshot into an evidence-based verdict, and
 answers "Unverified" instead of guessing when the evidence is weak.
 
-**Scope:** CloudLens judges the **text claim only**. It does not decide whether
+**Scope:** LumiFact judges the **text claim only**. It does not decide whether
 the image itself is AI-generated or edited. English text only; a standalone app
 with no social-media integration.
 
@@ -256,7 +260,7 @@ test/                        Widget tests
 
 ## License
 
-Copyright (c) 2026 Manglam Patel and the CloudLens Capstone Team.
+Copyright (c) 2026 Manglam Patel and the LumiFact Capstone Team.
 **All Rights Reserved.**
 
 This project is proprietary. No permission is granted to use, copy, modify or

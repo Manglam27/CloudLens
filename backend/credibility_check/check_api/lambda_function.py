@@ -1,4 +1,4 @@
-"""CloudLens Check API: starts credibility checks and returns their results.
+"""LumiFact Check API: starts credibility checks and returns their results.
 
 Routes on the cloudlens-api HTTP API. Every route sits behind a JWT authorizer
 for the Cognito user pool, so the caller's user id is the token's `sub` claim.

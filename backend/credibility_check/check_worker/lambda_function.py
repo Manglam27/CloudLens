@@ -1,4 +1,4 @@
-"""CloudLens check worker: runs one credibility check in the background.
+"""LumiFact check worker: runs one credibility check in the background.
 
 Invoked asynchronously by the Check API with {"userId", "checkId"}. Each stage
 is written to the Checks table, which drives the app's progress screen:

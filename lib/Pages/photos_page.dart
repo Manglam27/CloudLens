@@ -444,14 +444,14 @@ class _PhotosPageState extends State<PhotosPage> with SingleTickerProviderStateM
     );
   }
 
-  /// Shown when the user let CloudLens see only some of their photos.
+  /// Shown when the user let LumiFact see only some of their photos.
   Widget _limitedAccessBanner() {
     return Card(
       margin: const EdgeInsets.fromLTRB(8, 8, 8, 0),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(12, 8, 4, 4),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text('CloudLens can see only the photos you selected.'),
+          const Text('LumiFact can see only the photos you selected.'),
           Wrap(alignment: WrapAlignment.end, children: [
             if (Platform.isIOS)
               TextButton(
@@ -477,7 +477,7 @@ class _PhotosPageState extends State<PhotosPage> with SingleTickerProviderStateM
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            const Text('CloudLens needs access to your photos to show them here.', textAlign: TextAlign.center),
+            const Text('LumiFact needs access to your photos to show them here.', textAlign: TextAlign.center),
             const SizedBox(height: 12),
             ElevatedButton(onPressed: PhotoManager.openSetting, child: const Text('Open Settings')),
           ]),
